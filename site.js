@@ -443,7 +443,7 @@ document.querySelectorAll("[data-tabs]").forEach(function (root) {
     { q: "What is founding client pricing?", k: ["founding", "discount", "deal", "special", "limited"],
       a: "These prices are lower than where they will land once there are more launches behind them. The next 5 clients lock them in." },
     { q: "Do you manage social media?", k: ["social", "instagram", "facebook", "post", "+posting"],
-      a: "Yes. The Social Media Manager turns your job photos into 3 posts a week on Instagram and Facebook, answers comments and messages, and sends new leads to your phone. You see each week's posts before they go out. $299 setup, then $199 a month." },
+      a: "Yes. The Social Media Manager turns your job photos into 3 posts a week on Instagram and Facebook, answers comments and messages, and sends new leads to your phone. You see each week's posts before they go out. $250 setup, then $199 a month." },
     { q: "Where do you work?", k: ["where", "area", "areas", "location", "local", "orlando", "florida", "remote", "state", "near"],
       a: "tsKaizen is based in Orlando and mostly works with home and mobile service businesses in Orlando and Palm Beach County. If you run a local service business elsewhere in Florida, send it over anyway." },
   ];
