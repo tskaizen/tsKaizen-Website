@@ -419,7 +419,7 @@ document.querySelectorAll("[data-tabs]").forEach(function (root) {
   const DEMO = '<a href="/#demo">request your free demo</a>';
   const TOPICS = [
     { q: "What does a site cost?", k: ["cost", "+price", "pricing", "much", "cheap", "expensive", "budget", "fee", "rate", "$"],
-      a: "Builds are fixed packages: Starter $999 (up to 5 pages), Growth $1,950 (up to 10 pages with service and city pages, the recommended one) and Pro $2,950 (quote calculator or online payments, up to 15 pages). Half to start, half at launch. Every build is quoted with a care plan, and you approve one number in writing before work starts. <a href=\"/pricing\">See what's included</a>." },
+      a: "Builds are fixed packages: Starter $499 (up to 5 pages), Growth $850 (up to 10 pages with service and city pages, the recommended one) and Pro $1,250 (quote calculator or online payments, up to 15 pages). Half to start, half at launch. Every build is quoted with a care plan, and you approve one number in writing before work starts. <a href=\"/pricing\">See what's included</a>." },
     { q: "How does the free demo work?", k: ["demo", "free", "try", "preview", "sample", "risk", "catch"],
       a: "Send your business name and email. Within 5 business days you get a working link to your new home page with your name, services and colors. Like it and we finish the full site. If not, you owe nothing. I take 2 free demos a week, so " + DEMO + " now." },
     { q: "How long does it take?", k: ["long", "time", "timeline", "fast", "when", "weeks", "days", "soon", "launch", "deadline"],
