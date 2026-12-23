@@ -219,6 +219,7 @@ document.querySelectorAll("[data-tabs]").forEach(function (root) {
   let cur = 0;
   function fit() { rot.style.width = words[cur].offsetWidth + "px"; }
   function next() {
+    if (window.tsMotionPaused) { setTimeout(next, 400); return; }
     const prev = words[cur];
     cur = (cur + 1) % words.length;
     prev.classList.remove("is-on"); prev.classList.add("is-off");
@@ -263,7 +264,7 @@ document.querySelectorAll("[data-tabs]").forEach(function (root) {
     const c = scenes[cur].querySelector("[data-count-to]");
     if (c) count(c);
     clearTimeout(timer);
-    if (!reduce && visible) timer = setTimeout(function () { show(cur + 1); }, DUR);
+    if (!reduce && visible) timer = setTimeout(function tick() { if (window.tsMotionPaused) { timer = setTimeout(tick, 400); return; } show(cur + 1); }, DUR);
   }
   tabs.forEach(function (t, i) { t.addEventListener("click", function () { show(i); }); });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
@@ -526,4 +527,25 @@ document.querySelectorAll("[data-tabs]").forEach(function (root) {
     if (!v) return;
     input.value = ""; ask(v);
   });
+})();
+
+// Pause control for moving content (WCAG 2.2.2): the rotating headline word and the hero animation can be stopped.
+// Not shown when the device is already set to reduce motion, because those animations do not run then.
+(function () {
+  if (!document.querySelector("[data-rotator], [data-mg]")) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const h1 = document.querySelector("h1");
+  if (!h1) return;
+  window.tsMotionPaused = false;
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "motion-toggle"; btn.setAttribute("aria-pressed", "false");
+  const set = function (paused) {
+    window.tsMotionPaused = paused;
+    document.documentElement.classList.toggle("motion-paused", paused);
+    btn.setAttribute("aria-pressed", paused ? "true" : "false");
+    btn.innerHTML = paused ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3l8 5-8 5z" fill="currentColor"/></svg>Play animation' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>Pause animation';
+  };
+  btn.addEventListener("click", function () { set(!window.tsMotionPaused); });
+  set(false);
+  h1.insertAdjacentElement("afterend", btn);
 })();
