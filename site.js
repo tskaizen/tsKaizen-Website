@@ -128,7 +128,7 @@ document.querySelectorAll("form[data-formspree]").forEach(function (form) {
     try {
       const res = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error("Bad response");
-      track("demo_request");
+      track(form.dataset.event || "demo_request");
       form.reset();
       status.className = "form-status ok";
       status.textContent = form.dataset.success || "Got it. We'll reply within " + QUOTE_TURNAROUND + ".";
@@ -548,4 +548,67 @@ document.querySelectorAll("[data-tabs]").forEach(function (root) {
   btn.addEventListener("click", function () { set(!window.tsMotionPaused); });
   set(false);
   h1.insertAdjacentElement("afterend", btn);
+})();
+
+// Free website check: an 8-question self-assessment. Nothing leaves the browser until the visitor sends the report form.
+(function () {
+  const form = document.getElementById("site-check");
+  if (!form) return;
+  const Q = [
+    { id: "q1", w: 15, label: "No tap-to-call button", fix: "Put a tap-to-call button on every screen of your phone site. A caller who cannot find your number in a few seconds calls the next company." },
+    { id: "q2", w: 12, label: "No quote form on every page", fix: "Add a quote or booking form to every page, so a visitor who is not ready to call can still ask for a price." },
+    { id: "q3", w: 10, label: "Slow on phones", fix: "Speed up your phone load time. Compress photos and remove heavy add-ons, because slow pages lose people before they see your number." },
+    { id: "q4", w: 12, label: "No page per service", fix: "Give each main service its own page, so you show up when someone searches for exactly that job." },
+    { id: "q5", w: 10, label: "No city or area pages", fix: "Add a page for each city or area you cover, so you show up for searches like \"plumber in Winter Park\"." },
+    { id: "q6", w: 10, label: "Reviews not shown on site", fix: "Show your best Google reviews on the site. Homeowners trust other homeowners more than they trust you." },
+    { id: "q7", w: 16, label: "Google Business Profile incomplete", fix: "Complete your Google Business Profile with hours, photos, services and service areas. It is where most local searches turn into calls." },
+    { id: "q8", w: 15, label: "Does not show who you are", fix: "Show who you are: photos of you or your crew, plus your license, insurance and years in business. People hire people they can picture." }
+  ];
+  const result = document.getElementById("check-result"), err = document.getElementById("check-error");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const answers = {}; let missing = null;
+    Q.forEach(function (q) {
+      const c = form.querySelector('input[name="' + q.id + '"]:checked');
+      if (!c && !missing) missing = q;
+      answers[q.id] = c ? c.value : null;
+    });
+    if (missing) {
+      err.textContent = "Please answer every question to see your score.";
+      err.hidden = false;
+      const first = form.querySelector('input[name="' + missing.id + '"]'); if (first) first.focus();
+      return;
+    }
+    err.hidden = true;
+    let score = 0; const gaps = [];
+    Q.forEach(function (q) {
+      const a = answers[q.id];
+      const pts = a === "yes" ? q.w : a === "partly" ? q.w / 2 : 0;
+      score += pts;
+      if (pts < q.w) gaps.push({ q: q, lost: q.w - pts });
+    });
+    score = Math.round(score);
+    gaps.sort(function (a, b) { return b.lost - a.lost; });
+    const band = score >= 80 ? ["A solid foundation.", "A few fixes could still win you more calls."]
+      : score >= 55 ? ["Some jobs are likely slipping away.", "A handful of fixes would turn more visitors into calls."]
+      : ["Visitors are likely leaving before they call.", "The fixes below would make the biggest difference."];
+    document.getElementById("check-score").textContent = score;
+    const meter = document.getElementById("check-meter");
+    meter.setAttribute("aria-label", "Score " + score + " out of 100");
+    meter.firstElementChild.style.width = score + "%";
+    document.getElementById("check-band").textContent = band[0];
+    document.getElementById("check-band-note").textContent = band[1];
+    const list = document.getElementById("check-fixes"); list.innerHTML = "";
+    const top = gaps.slice(0, 3);
+    top.forEach(function (g) { const li = document.createElement("li"); li.textContent = g.q.fix; list.appendChild(li); });
+    document.getElementById("check-fix-h").hidden = !top.length;
+    if (!top.length) { const li = document.createElement("li"); li.textContent = "Nothing major on this list. Send me your site and I will look for smaller wins."; list.appendChild(li); document.getElementById("check-fix-h").hidden = false; }
+    document.getElementById("f-score").value = score;
+    document.getElementById("f-weak").value = gaps.map(function (g) { return g.q.label; }).join("; ") || "none";
+    document.getElementById("f-answers").value = Q.map(function (q) { return q.id + "=" + answers[q.id]; }).join(", ");
+    result.hidden = false;
+    track("site_check_completed", { score: score });
+    result.scrollIntoView({ behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    result.focus({ preventScroll: true });
+  });
 })();
